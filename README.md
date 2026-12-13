@@ -21,23 +21,61 @@ Open the URL Vite prints (port 5173).
 | `npm run build` | Typecheck, then write `dist/` |
 | `npm run preview` | Serve the production build |
 
-## Two ways to run a tray
+## Mechanics
 
-**Simulation.** “Запустити симуляцію” rolls a schedule from the current seed and formula, then plays it. The clock skips ahead to candling and lockdown, then slows down once eggs start twitching. Pause, change speed (1×, 3×, 8×), or jump an hour. A crack is a clue, not a promise: some eggs stall, some stay quiet, some were clear at candling.
+A race has three phases: claims (`claim`), the running clock (`running`), and the result (`done`). Two modes share the tray and the winner rule. A simulation rolls a schedule and plays it. A real clutch ignores that schedule and waits for marks.
 
-**Real clutch.** “Вести справжню кладку” ignores the rolled schedule. You set the day and mark what you see: pip, hatch, or pulled. The journal records the day that is set, so marks do not have to be entered in hatch order. The earliest hatch still wins; a tie goes to whichever egg was marked first. Close the race when you are done.
+### Claims
 
-Before either start, type a name and click eggs to claim them. Click again to drop a claim. “Роздати вільні” fills empty cups with guest names. The tray holds 4 to 24 eggs.
+Type a name and click eggs. Click the same egg again to drop it. Unclaimed eggs still run, under the label “вільне”. “Роздати вільні” fills empty cups with guest names. “Скинути” clears every claim. The tray holds 4 to 24 eggs. Claims freeze once a race starts.
 
-After a finish you can replay the same clutch, roll a new one, go back to claims, or copy a summary.
+### Who wins
 
-## Hatch formula
+The earliest hatch wins. A crack is not a hatch.
 
-`src/formula.ts` builds the simulated schedule. A hand-called race never reads it.
+In a simulation, two eggs that share a hatch moment are broken by egg number: the lower number wins. In a real clutch, the tie goes to whichever hatch was marked first.
 
-Each tray shares one incubator shift (the box ran a little warm or cool) plus a personal offset on every egg. Cups on the rim of the tray run a little late. Losses are rolled separately: clear at candling, pip then stall, or alive-looking and still shut. Twitches, cracks, and the zip around the shell are walked backward from the hatch moment.
+If nobody hatches, a simulation ends with the window closed. A real clutch ends with “Вилуплення ніхто не позначив.”
 
-The “Формула вилуплення” panel edits those knobs for the next simulated tray. Presets set the day window for three species:
+### What you see on an egg
+
+The word under the egg is its stage right now. The journal is the same race written in time order, newest line at the bottom.
+
+| Stage | On the egg | What it means |
+| --- | --- | --- |
+| Гріється | `incubating` | Sitting in the heat. Turning is still on. |
+| Тиша | `lockdown` | Turning has stopped. Leave the lid alone. |
+| Ворушиться | `internal-pip` | Moving inside. The shell is still whole. |
+| Накльов | `external-pip` | The first hole. Not a win. Some eggs stop here. |
+| Обкльов | `zipping` | The crack is travelling around the shell. |
+| Вилізло | `hatched` | The chick is out. This is the only winning stage. |
+| Застрягло | `stalled` | It pipped, then never finished. |
+| Пусте | `infertile` | Clear at candling. Out of the race. |
+| Мовчить | `dead-in-shell` | Looked alive, then stayed shut. |
+
+### Simulation
+
+“Запустити симуляцію” rolls the current seed through `src/formula.ts` and plays that schedule. Space pauses. Speed is 1×, 3×, or 8×. “+1 год” is available once the clock has reached lockdown.
+
+The clock does not crawl through the quiet days:
+
+1. It runs up to candling and holds there for a short beat.
+2. It runs up to lockdown.
+3. It cruises until the first twitch or crack on the tray.
+4. It slows down for the hatch window.
+5. After the first chick is out, it runs a little further, then stops. It also stops if the day passes the latest allowed hatch.
+
+The journal writes the shared moments (eggs set, candling, lockdown) and then each egg’s pip, zip, stall, and hatch in the order they happen. The first hatch is marked “Це перше пташеня.”
+
+#### How an egg is rolled
+
+Every egg on a tray shares one incubator shift: the box ran a little warm or cool. Each egg also gets its own offset. Cups in the first and last column sit against the wall and run a little late. One or two eggs have no rim. The hatch moment is that sum, clamped between the earliest and latest day.
+
+Losses are a separate draw, in this order: clear at candling, pip then stall, alive and still shut, or a real hatch. If those three loss chances add up past 95%, they are scaled down together.
+
+Twitches, the first hole, and the zip are walked backward from the hatch moment, so a pip is a clue. A stalled egg gets a crack and then a give-up time. An egg that stays shut never cracks. A clear egg looks ordinary until candling day.
+
+The “Формула вилуплення” panel edits those knobs for the next simulation. Changing the species sets the day window and leaves the spread and the loss chances alone.
 
 | Preset | Species | About |
 | --- | --- | --- |
@@ -45,7 +83,23 @@ The “Формула вилуплення” panel edits those knobs for the ne
 | Віргінська | Northern bobwhite | 23 days |
 | Розписна | Chinese painted quail | 16 days |
 
-“Показати розклад цього жереба” prints the current seed’s schedule. The typical-window line is a separate sample of many random trays, not this seed.
+“Показати розклад цього жереба” prints this seed. The line about where the first chick usually lands is a sample of many random trays, not this seed.
+
+After a simulated finish, “Та сама кладка” plays the same seed again. “Нова кладка” rolls a new seed. “До ставок” returns to claims and keeps the names.
+
+### Real clutch
+
+“Вести справжню кладку” does not read the rolled schedule. Set the day to match the incubator, then mark only what you see. The day on the clock is what gets stored, so marks can be entered out of hatch order.
+
+| Mark | What it stores |
+| --- | --- |
+| Накльов | The day the hole appeared. A second press does nothing. |
+| Вилуп | The hatch day. If the egg was never pipped, the pip day is the same moment. |
+| Вийняти | Pulled. Before lockdown that is a clear egg. After lockdown it died in the shell. |
+
+An egg that has hatched or been pulled cannot be marked again. “−1 год”, “+1 год”, and “+1 доба” move the clock. “Просвіт”, “На вивід”, and “Вікно виводу” jump to candling, lockdown, and the earliest hatch day. “Закрити забіг” ends the race and crowns the earliest hatch.
+
+“Стерти позначки” starts the same real clutch over, with the names kept and the marks gone. “До ставок” returns to claims and keeps the names. It does not crown a winner.
 
 ## Layout
 
