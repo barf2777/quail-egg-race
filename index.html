@@ -92,6 +92,22 @@
         </div>
       </details>
 
+      <section class="panel result" id="overlay" hidden>
+        <div class="result-copy">
+          <p class="eyebrow" id="card-kicker">Перше пташеня</p>
+          <h2 id="card-title">Яйце 1</h2>
+          <p id="card-name"></p>
+          <p id="card-day"></p>
+          <p class="quiet" id="card-extra"></p>
+        </div>
+        <div class="row result-actions">
+          <button type="button" class="primary" id="replay">Та сама кладка</button>
+          <button type="button" id="rematch">Нова кладка</button>
+          <button type="button" id="back">До ставок</button>
+          <button type="button" id="copy">Скопіювати підсумок</button>
+        </div>
+      </section>
+
       <div class="layout">
         <section class="stage" aria-label="Інкубатор">
           <div class="incubator">
@@ -129,7 +145,10 @@
           </section>
 
           <section class="panel" id="race-panel" hidden>
-            <h2>Хто ворушиться</h2>
+            <div class="race-head">
+              <h2>Хто ворушиться</h2>
+              <button type="button" id="leave">До ставок</button>
+            </div>
             <ul id="movers"></ul>
             <p class="quiet" id="hint"></p>
             <div class="row" id="sim-controls">
@@ -264,21 +283,6 @@
       </details>
     </div>
 
-    <div class="overlay" id="overlay" hidden>
-      <div class="card" role="dialog" aria-labelledby="card-title">
-        <p class="eyebrow" id="card-kicker">Перше пташеня</p>
-        <h2 id="card-title">Яйце 1</h2>
-        <p id="card-name"></p>
-        <p id="card-day"></p>
-        <p class="quiet" id="card-extra"></p>
-        <div class="row center">
-          <button type="button" class="primary" id="replay">Та сама кладка</button>
-          <button type="button" id="rematch">Нова кладка</button>
-          <button type="button" id="back">До ставок</button>
-          <button type="button" id="copy">Скопіювати підсумок</button>
-        </div>
-      </div>
-    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

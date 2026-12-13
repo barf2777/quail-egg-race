@@ -335,7 +335,18 @@ body[data-mode="live"][data-phase="running"] .acts { display: flex; }
 .egg[data-stage="zipping"] .shell-face { animation: twitch 0.32s ease-in-out infinite; }
 .egg[data-stage="hatched"] .shell-face { animation: none; }
 
-.side { display: grid; gap: 14px; }
+.side { display: grid; gap: 14px; align-content: start; }
+
+#race-panel { position: sticky; top: 12px; }
+
+.race-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.race-head h2 { margin: 0; }
 
 .panel {
   background: var(--panel);
@@ -511,33 +522,30 @@ body[data-paused="true"] .incubator {
 
 .days input { width: 100%; }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(12, 8, 6, 0.68);
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 28px;
+  margin-bottom: 22px;
 }
 
-.card {
-  width: min(460px, 100%);
-  text-align: center;
-  background: #241910;
-  border: 1px solid #6a4b34;
-  border-radius: 22px;
-  padding: 28px 22px 22px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
-}
+.result-copy { min-width: min(100%, 280px); }
 
-.card h2 {
-  margin: 0.15em 0;
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
+.result h2 {
+  margin: 0.1em 0;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
   line-height: 0.95;
 }
 
-.card h2.small { font-size: 2rem; }
+.result h2.small { font-size: 2rem; }
+
+.result-actions { margin: 0; justify-content: flex-end; }
+
+body[data-phase="done"] .layout { grid-template-columns: 1fr; }
+
+body[data-phase="done"] .side { display: none; }
 
 #card-name {
   margin: 0;
@@ -573,6 +581,8 @@ body[data-paused="true"] .incubator {
   .layout { grid-template-columns: 1fr; }
   .top { flex-direction: column; align-items: flex-start; }
   .readout { text-align: left; }
+  .result { align-items: stretch; }
+  .result-actions { justify-content: flex-start; }
   .how-body { grid-template-columns: 1fr; }
   .rules { grid-template-columns: 1fr 1fr; }
   .lab-top, .lab-grid, #log, #schedule { grid-template-columns: 1fr; }

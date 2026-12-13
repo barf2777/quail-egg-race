@@ -41,6 +41,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   let scheduleKey = ""
   let moverKey = ""
   let howFolded = false
+  let announced = false
   let last = performance.now()
 
   must<HTMLButtonElement>("count-dec").addEventListener("click", () => {
@@ -62,6 +63,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   must<HTMLButtonElement>("jump-lock").addEventListener("click", () => game.setLiveDay(game.params.lockdownDay))
   must<HTMLButtonElement>("jump-window").addEventListener("click", () => game.setLiveDay(game.params.minHatchDay))
   must<HTMLButtonElement>("call-race").addEventListener("click", () => game.callRace())
+  must<HTMLButtonElement>("leave").addEventListener("click", () => game.backToTray())
   must<HTMLButtonElement>("replay").addEventListener("click", () => game.start("sim"))
   must<HTMLButtonElement>("rematch").addEventListener("click", () => game.rematch())
   must<HTMLButtonElement>("back").addEventListener("click", () => game.backToTray())
@@ -194,6 +196,14 @@ export function mount(game: Game, advance: (dt: number) => void): void {
     } else if (snap.phase === "claim" && howFolded) {
       how.open = true
       howFolded = false
+    }
+    if (snap.phase === "done") {
+      if (!announced) {
+        announced = true
+        overlay.scrollIntoView({ block: "start" })
+      }
+    } else {
+      announced = false
     }
     must<HTMLElement>("sim-controls").hidden = snap.mode !== "sim"
     must<HTMLElement>("live-controls").hidden = snap.mode !== "live"
@@ -330,14 +340,17 @@ export function mount(game: Game, advance: (dt: number) => void): void {
     const rematch = must<HTMLButtonElement>("rematch")
     replay.hidden = snap.mode !== "sim"
     rematch.textContent = snap.mode === "live" ? "Стерти позначки" : "Нова кладка"
+    must<HTMLButtonElement>("back").classList.toggle("primary", snap.mode === "live")
     if (!snap.winner) {
       must<HTMLParagraphElement>("card-kicker").textContent = "Без пташеняти"
-      title.textContent = "Вікно закрилось"
+      title.textContent = snap.mode === "live" ? "Забіг закрито" : "Вікно закрилось"
       title.classList.add("small")
       must<HTMLParagraphElement>("card-name").textContent = ""
       must<HTMLParagraphElement>("card-day").textContent = ""
       must<HTMLParagraphElement>("card-extra").textContent =
-        "Усі яйця були пусті, застрягли або так і не наклюнулися."
+        snap.mode === "live"
+          ? "Вилуплення ніхто не позначив."
+          : "Усі яйця були пусті, застрягли або так і не наклюнулися."
       return
     }
     title.classList.remove("small")
