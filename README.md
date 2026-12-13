@@ -39,7 +39,7 @@ If nobody hatches, a simulation ends with the window closed. A real clutch ends 
 
 ### What you see on an egg
 
-The word under the egg is its stage right now. The same words are in the guide. The journal is the same race written in time order, newest line at the bottom, and each line starts with the day it happened.
+The word under the egg is its stage right now. The same words are in the guide. The journal is the same race written in time order, newest line at the top, and each line starts with the day it happened.
 
 | Stage | On the egg | What it means |
 | --- | --- | --- |

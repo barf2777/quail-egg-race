@@ -213,13 +213,16 @@ export function mount(game: Game, advance: (dt: number) => void): void {
     if (lastId === logKey) return
     logKey = lastId
     log.replaceChildren(
-      ...snap.events.map((event) => {
-        const li = document.createElement("li")
-        li.textContent = event.text
-        return li
-      }),
+      ...snap.events
+        .slice()
+        .reverse()
+        .map((event) => {
+          const li = document.createElement("li")
+          li.textContent = event.text
+          return li
+        }),
     )
-    log.scrollTop = log.scrollHeight
+    log.scrollTop = 0
   }
 
   function paintLab(snap: Snapshot): void {
