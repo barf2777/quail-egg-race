@@ -29,7 +29,6 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   const liveDay = must<HTMLInputElement>("live-day")
   const log = must<HTMLOListElement>("log")
   const schedule = must<HTMLOListElement>("schedule")
-  const movers = must<HTMLUListElement>("movers")
   const overlay = must<HTMLDivElement>("overlay")
   const params = [...document.querySelectorAll<HTMLInputElement>("[data-param]")]
   const presetButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-preset]")]
@@ -39,7 +38,6 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   let paintedRev = -1
   let logKey = ""
   let scheduleKey = ""
-  let moverKey = ""
   let howFolded = false
   let announced = false
   let last = performance.now()
@@ -220,29 +218,9 @@ export function mount(game: Game, advance: (dt: number) => void): void {
 
     if (document.activeElement !== liveDay) liveDay.value = String(Math.round(snap.day * 1000) / 1000)
 
-    paintMovers(snap)
     paintLog(snap)
     paintLab(snap)
     paintOverlay(snap)
-  }
-
-  function paintMovers(snap: Snapshot): void {
-    const hot = snap.eggs
-      .filter((egg) =>
-        ["internal-pip", "external-pip", "zipping", "hatched", "stalled"].includes(egg.stage),
-      )
-      .sort((a, b) => rank(b.stage) - rank(a.stage) || a.number - b.number)
-      .slice(0, 6)
-    const signature = hot.map((egg) => `${egg.number}:${egg.stage}:${egg.claim ?? ""}`).join("|")
-    if (signature === moverKey) return
-    moverKey = signature
-    movers.replaceChildren(
-      ...hot.map((egg) => {
-        const li = document.createElement("li")
-        li.textContent = `№${egg.number} ${egg.claim ?? "вільне"} — ${stageWord(egg.stage)}`
-        return li
-      }),
-    )
   }
 
   function paintLog(snap: Snapshot): void {
@@ -479,22 +457,6 @@ function phaseLabel(snap: Snapshot): string {
 function stillZipping(n: number): string {
   if (n === 1) return "Ще одне обкльовувало шкаралупу, коли забіг закрили."
   return `Ще ${n} обкльовували шкаралупу, коли забіг закрили.`
-}
-
-function rank(stage: EggView["stage"]): number {
-  switch (stage) {
-    case "hatched":
-      return 5
-    case "zipping":
-      return 4
-    case "stalled":
-    case "external-pip":
-      return 3
-    case "internal-pip":
-      return 2
-    default:
-      return 0
-  }
 }
 
 function isParam(key: string): key is keyof FormulaParams {
