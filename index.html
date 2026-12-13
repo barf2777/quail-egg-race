@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Перше пташеня</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23140f0c' width='64' height='64' rx='14'/%3E%3Cellipse cx='32' cy='36' rx='16' ry='20' fill='%23f3ddb0'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <p class="eyebrow">Хто перший</p>
+          <h1>Перше пташеня</h1>
+          <p class="lede">Обери яйце. Хто першим вилізе зі шкаралупи — той і виграв.</p>
+        </div>
+        <div class="readout">
+          <button type="button" id="mute" aria-pressed="false">Зі звуком</button>
+          <p id="day-readout">Ще не закладено</p>
+          <p id="phase-readout">Обери яйце</p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="stage" aria-label="Інкубатор">
+          <div class="incubator">
+            <div class="bezel">
+              <span class="lamp"></span>
+              <span class="model">Лоток 01</span>
+              <span class="lamp"></span>
+            </div>
+            <div id="tray" class="tray"></div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="panel" id="claim-panel">
+            <h2>Ставки</h2>
+            <p class="quiet">Впиши ім’я й натисни на яйця. Ще раз — і ставка знімається. Вільні яйця теж у забігу.</p>
+            <label class="field">
+              <span>Ім’я</span>
+              <input id="name" maxlength="18" placeholder="Ти" autocomplete="off" />
+            </label>
+            <div class="stepper">
+              <button type="button" id="count-dec" aria-label="Менше яєць">−</button>
+              <span id="egg-count">12 яєць</span>
+              <button type="button" id="count-inc" aria-label="Більше яєць">+</button>
+            </div>
+            <p class="quiet" id="claim-count">Поки ніхто не обрав.</p>
+            <div class="row">
+              <button type="button" id="fill">Роздати вільні</button>
+              <button type="button" id="clear">Скинути</button>
+            </div>
+            <button type="button" class="primary wide" id="start-sim">Запустити симуляцію</button>
+            <button type="button" class="wide" id="start-live">Вести справжню кладку</button>
+          </section>
+
+          <section class="panel" id="race-panel" hidden>
+            <h2>Хто ворушиться</h2>
+            <ul id="movers"></ul>
+            <p class="quiet" id="hint"></p>
+            <div class="row" id="sim-controls">
+              <button type="button" id="pause">Пауза</button>
+              <button type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-speed="3">3×</button>
+              <button type="button" data-speed="8">8×</button>
+              <button type="button" id="nudge">+1 год</button>
+            </div>
+            <div id="live-controls" hidden>
+              <p class="quiet">Під яйцем кнопки «Накльов», «Вилуп» і «Вийняти». У журнал пишеться та доба, яку виставлено. Виграє найраніше вилуплення, навіть якщо позначати не по черзі.</p>
+              <div class="row">
+                <button type="button" id="hour-back">−1 год</button>
+                <button type="button" id="hour-fwd">+1 год</button>
+                <button type="button" id="day-fwd">+1 доба</button>
+              </div>
+              <div class="row">
+                <button type="button" id="jump-candle">Просвіт</button>
+                <button type="button" id="jump-lock">На вивід</button>
+                <button type="button" id="jump-window">Вікно виводу</button>
+              </div>
+              <label class="field">
+                <span>Доба</span>
+                <input id="live-day" type="number" min="0" max="40" step="0.05" value="0" />
+              </label>
+              <button type="button" class="primary wide" id="call-race">Закрити забіг</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Журнал</h2>
+            <ol id="log"></ol>
+          </section>
+
+          <details class="panel lab" id="lab" open>
+            <summary>Формула вилуплення</summary>
+            <p class="quiet">
+              Ці повзунки кидають жереб наступної симуляції. Сама крива лежить у
+              <code>src/formula.ts</code>. Справжній лоток жереб ігнорує: накльов позначаєш ти.
+              Стрім потім надсилатиме ті самі три позначки: накльов, вилуп, вийняти.
+            </p>
+            <div class="row" id="presets">
+              <button type="button" data-preset="coturnix" aria-pressed="true">Японська</button>
+              <button type="button" data-preset="bobwhite">Віргінська</button>
+              <button type="button" data-preset="button">Розписна</button>
+            </div>
+            <p class="quiet" id="preset-blurb"></p>
+            <p class="quiet" id="typical"></p>
+            <p class="quiet" id="this-seed"></p>
+            <p class="warning" id="formula-warning" hidden></p>
+
+            <h3>Розкид</h3>
+            <label class="slider">
+              <span>Кожне яйце <b data-for="eggShiftDays">5 год</b></span>
+              <input type="range" data-param="eggShiftDays" min="0.04" max="0.75" step="0.01" value="0.22" />
+            </label>
+            <label class="slider">
+              <span>Увесь лоток <b data-for="clutchShiftDays">3 год</b></span>
+              <input type="range" data-param="clutchShiftDays" min="0" max="0.5" step="0.01" value="0.12" />
+            </label>
+            <label class="slider">
+              <span>Крайні спізнюються <b data-for="edgeDelayDays">1 год</b></span>
+              <input type="range" data-param="edgeDelayDays" min="0" max="0.4" step="0.01" value="0.06" />
+            </label>
+
+            <h3>Втрати</h3>
+            <label class="slider">
+              <span>Пусті на просвіті <b data-for="infertileRate">8%</b></span>
+              <input type="range" data-param="infertileRate" min="0" max="0.45" step="0.01" value="0.08" />
+            </label>
+            <label class="slider">
+              <span>Накльов і стоп <b data-for="stallRate">5%</b></span>
+              <input type="range" data-param="stallRate" min="0" max="0.4" step="0.01" value="0.05" />
+            </label>
+            <label class="slider">
+              <span>Так і не наклюнуться <b data-for="deadInShellRate">5%</b></span>
+              <input type="range" data-param="deadInShellRate" min="0" max="0.4" step="0.01" value="0.05" />
+            </label>
+
+            <h3>Що видно</h3>
+            <label class="slider">
+              <span>Ворушіння до тріщини <b data-for="internalPipLeadHours">8 год</b></span>
+              <input type="range" data-param="internalPipLeadHours" min="1" max="24" step="0.5" value="8" />
+            </label>
+            <label class="slider">
+              <span>Тріщина до вилупу <b data-for="externalPipLeadHours">10 год</b></span>
+              <input type="range" data-param="externalPipLeadHours" min="2" max="30" step="0.5" value="10" />
+            </label>
+            <label class="slider">
+              <span>Обкльов триває <b data-for="zipLeadHours">3 год</b></span>
+              <input type="range" data-param="zipLeadHours" min="0.5" max="12" step="0.1" value="3" />
+            </label>
+
+            <h3>Вікно, у добах</h3>
+            <div class="days">
+              <label>Закладка <input data-param="incubationDays" type="number" min="10" max="40" step="0.1" value="17" /></label>
+              <label>Просвіт <input data-param="candleDay" type="number" min="1" max="35" step="0.1" value="7" /></label>
+              <label>Вивід <input data-param="lockdownDay" type="number" min="2" max="36" step="0.1" value="14" /></label>
+              <label>Найраніше <input data-param="minHatchDay" type="number" min="5" max="40" step="0.1" value="16" /></label>
+              <label>Найпізніше <input data-param="maxHatchDay" type="number" min="10" max="45" step="0.1" value="18.6" /></label>
+            </div>
+
+            <div class="seed-row">
+              <label class="field grow">
+                <span>Жереб</span>
+                <input id="seed" type="number" min="0" step="1" />
+              </label>
+              <button type="button" id="new-seed">Новий жереб</button>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="reveal" />
+              Показати розклад цього жереба
+            </label>
+            <p class="quiet" id="knob-note" hidden>Зміни підуть на наступний симульований лоток.</p>
+            <ol id="schedule" hidden></ol>
+          </details>
+        </aside>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="card" role="dialog" aria-labelledby="card-title">
+        <p class="eyebrow" id="card-kicker">Перше пташеня</p>
+        <h2 id="card-title">Яйце 1</h2>
+        <p id="card-name"></p>
+        <p id="card-day"></p>
+        <p class="quiet" id="card-extra"></p>
+        <div class="row center">
+          <button type="button" class="primary" id="replay">Та сама кладка</button>
+          <button type="button" id="rematch">Нова кладка</button>
+          <button type="button" id="back">До ставок</button>
+          <button type="button" id="copy">Скопіювати підсумок</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
