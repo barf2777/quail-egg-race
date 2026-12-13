@@ -346,6 +346,43 @@ body[data-mode="live"][data-phase="running"] .acts { display: flex; }
 
 .quiet { color: var(--quiet); margin: 0.35rem 0; font-size: 0.92rem; }
 
+.choice { margin: 0.35rem 0 0.75rem; }
+
+.how { margin-bottom: 22px; }
+
+.how-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 28px;
+  margin-top: 10px;
+}
+
+.how-stages { grid-column: 1 / -1; }
+
+.how-note { grid-column: 1 / -1; margin-top: 0; }
+
+.rules {
+  margin: 0.2rem 0 0.2rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 22px;
+}
+
+.rules div { display: grid; gap: 1px; align-content: start; }
+
+.rules dt {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rules dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
 .warning { color: var(--danger); margin: 0.4rem 0; font-size: 0.92rem; }
 
 .field, .check {
@@ -388,7 +425,13 @@ body[data-mode="live"][data-phase="running"] .acts { display: flex; }
   gap: 6px;
 }
 
-#log, #schedule { max-height: 220px; overflow: auto; }
+#log, #schedule {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: none;
+}
+
+#log:empty::before,
+#schedule:empty::before { grid-column: 1 / -1; }
 
 #movers li, #log li, #schedule li { color: var(--muted); font-size: 0.92rem; }
 
@@ -406,6 +449,31 @@ body[data-phase="claim"] #log:empty::before {
 body[data-paused="true"] .incubator {
   filter: saturate(0.75) brightness(0.9);
 }
+
+.band { margin-top: 22px; }
+
+.lab-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 4px 32px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 32px;
+  margin-top: 8px;
+}
+
+.lab-window { grid-column: 1 / -1; }
+
+.lab-window .days { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.lab-grid h3 { margin-top: 8px; }
+
+.seed-row .grow { flex: 0 1 220px; }
 
 .lab summary {
   cursor: pointer;
@@ -505,12 +573,16 @@ body[data-paused="true"] .incubator {
   .layout { grid-template-columns: 1fr; }
   .top { flex-direction: column; align-items: flex-start; }
   .readout { text-align: left; }
+  .how-body { grid-template-columns: 1fr; }
+  .rules { grid-template-columns: 1fr 1fr; }
+  .lab-top, .lab-grid, #log, #schedule { grid-template-columns: 1fr; }
+  .lab-window .days { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 560px) {
-  .shell-btn { width: 58px; }
+  .rules { grid-template-columns: 1fr; }
+  .shell-btn { width: 58px; height: 76px; }
   .acts { max-width: 72px; }
-  .shell-btn { height: 76px; }
   .chick { width: 42px; top: -12px; }
 }
 

@@ -28,6 +28,70 @@
         </div>
       </header>
 
+      <details class="panel lab how" id="how" open>
+        <summary>Як грати</summary>
+        <div class="how-body">
+          <p class="quiet">
+            Впиши ім’я й натисни яйця, за які вболіваєш. Ще раз — ставка знімається.
+            Виграє те, що першим вилізе зі шкаралупи. Вільне яйце теж у забігу: якщо ніхто його не взяв, пташеня все одно може бути першим.
+          </p>
+          <p class="quiet">
+            «Запустити симуляцію» сама крутить дні. Довго нічого не видно — так і має бути, тихі доби пролітають.
+            Щойно яйце ворухнеться, час сповільнюється. Пробіл ставить паузу.
+          </p>
+          <p class="quiet">
+            «Вести справжню кладку» нічого не вигадує. Ставиш добу, як на інкубаторі, і під яйцем позначаєш лише те, що бачиш.
+            «Просвіт», «На вивід» і «Вікно виводу» лише перестрибують на ту добу.
+          </p>
+          <div class="how-stages">
+            <h3>Що відбувається з яйцем</h3>
+            <dl class="rules">
+              <div>
+                <dt>Гріється</dt>
+                <dd>Лежить у теплі. Багато днів ззовні нічого не змінюється.</dd>
+              </div>
+              <div>
+                <dt>Просвіт</dt>
+                <dd>Яйце світять ліхтариком. Порожнє знімають із забігу.</dd>
+              </div>
+              <div>
+                <dt>На вивід</dt>
+                <dd>Поворот зупинено. Кришку не чіпають, щоб не вистудити тих, хто от-от вилізе.</dd>
+              </div>
+              <div>
+                <dt>Ворушиться</dt>
+                <dd>Усередині хтось є. Шкаралупа ще ціла.</dd>
+              </div>
+              <div>
+                <dt>Накльов</dt>
+                <dd>Перша дірка. Це підказка, не обіцянка: деякі так і застрягають.</dd>
+              </div>
+              <div>
+                <dt>Обкльов</dt>
+                <dd>Тріщина йде колом. Пташеня от-от вилізе.</dd>
+              </div>
+              <div>
+                <dt>Вилізло</dt>
+                <dd>Пташеня назовні. Найраніше й виграє.</dd>
+              </div>
+              <div>
+                <dt>Пусте</dt>
+                <dd>На просвіті виявилося порожнім.</dd>
+              </div>
+              <div>
+                <dt>Стоп</dt>
+                <dd>Дірка була, а далі яйце завмерло.</dd>
+              </div>
+              <div>
+                <dt>Мовчить</dt>
+                <dd>Виглядало живим і так і не наклюнулося.</dd>
+              </div>
+            </dl>
+          </div>
+          <p class="quiet how-note">Повзунки в «Формулі вилуплення» можна не чіпати. Вони змінюють лише наступну симуляцію.</p>
+        </div>
+      </details>
+
       <div class="layout">
         <section class="stage" aria-label="Інкубатор">
           <div class="incubator">
@@ -59,7 +123,9 @@
               <button type="button" id="clear">Скинути</button>
             </div>
             <button type="button" class="primary wide" id="start-sim">Запустити симуляцію</button>
+            <p class="quiet choice">Лоток сам прокрутить дні. Ти лише дивишся.</p>
             <button type="button" class="wide" id="start-live">Вести справжню кладку</button>
+            <p class="quiet choice">Для справжніх яєць. Позначки ставиш ти.</p>
           </section>
 
           <section class="panel" id="race-panel" hidden>
@@ -74,7 +140,7 @@
               <button type="button" id="nudge">+1 год</button>
             </div>
             <div id="live-controls" hidden>
-              <p class="quiet">Під яйцем кнопки «Накльов», «Вилуп» і «Вийняти». У журнал пишеться та доба, яку виставлено. Виграє найраніше вилуплення, навіть якщо позначати не по черзі.</p>
+              <p class="quiet">Під яйцем три кнопки. «Накльов» — з’явилася дірка. «Вилуп» — пташеня вже назовні. «Вийняти» — яйце забрали, бо воно порожнє або завмерло. У журнал пишеться доба, яку виставлено, тож можна позначати не по черзі. Виграє найраніше вилуплення.</p>
               <div class="row">
                 <button type="button" id="hour-back">−1 год</button>
                 <button type="button" id="hour-fwd">+1 год</button>
@@ -92,19 +158,23 @@
               <button type="button" class="primary wide" id="call-race">Закрити забіг</button>
             </div>
           </section>
+        </aside>
+      </div>
 
-          <section class="panel">
-            <h2>Журнал</h2>
-            <ol id="log"></ol>
-          </section>
+      <section class="panel band" id="journal">
+        <h2>Журнал</h2>
+        <ol id="log"></ol>
+      </section>
 
-          <details class="panel lab" id="lab" open>
-            <summary>Формула вилуплення</summary>
-            <p class="quiet">
-              Ці повзунки кидають жереб наступної симуляції. Сама крива лежить у
-              <code>src/formula.ts</code>. Справжній лоток жереб ігнорує: накльов позначаєш ти.
-              Стрім потім надсилатиме ті самі три позначки: накльов, вилуп, вийняти.
-            </p>
+      <details class="panel lab band" id="lab">
+        <summary>Формула вилуплення</summary>
+        <div class="lab-top">
+          <p class="quiet">
+            Ці повзунки кидають жереб наступної симуляції. Сама крива лежить у
+            <code>src/formula.ts</code>. Справжній лоток жереб ігнорує: накльов позначаєш ти.
+            Стрім потім надсилатиме ті самі три позначки: накльов, вилуп, вийняти.
+          </p>
+          <div>
             <div class="row" id="presets">
               <button type="button" data-preset="coturnix" aria-pressed="true">Японська</button>
               <button type="button" data-preset="bobwhite">Віргінська</button>
@@ -114,7 +184,11 @@
             <p class="quiet" id="typical"></p>
             <p class="quiet" id="this-seed"></p>
             <p class="warning" id="formula-warning" hidden></p>
+          </div>
+        </div>
 
+        <div class="lab-grid">
+          <div>
             <h3>Розкид</h3>
             <label class="slider">
               <span>Кожне яйце <b data-for="eggShiftDays">5 год</b></span>
@@ -128,7 +202,9 @@
               <span>Крайні спізнюються <b data-for="edgeDelayDays">1 год</b></span>
               <input type="range" data-param="edgeDelayDays" min="0" max="0.4" step="0.01" value="0.06" />
             </label>
+          </div>
 
+          <div>
             <h3>Втрати</h3>
             <label class="slider">
               <span>Пусті на просвіті <b data-for="infertileRate">8%</b></span>
@@ -142,7 +218,9 @@
               <span>Так і не наклюнуться <b data-for="deadInShellRate">5%</b></span>
               <input type="range" data-param="deadInShellRate" min="0" max="0.4" step="0.01" value="0.05" />
             </label>
+          </div>
 
+          <div>
             <h3>Що видно</h3>
             <label class="slider">
               <span>Ворушіння до тріщини <b data-for="internalPipLeadHours">8 год</b></span>
@@ -156,7 +234,9 @@
               <span>Обкльов триває <b data-for="zipLeadHours">3 год</b></span>
               <input type="range" data-param="zipLeadHours" min="0.5" max="12" step="0.1" value="3" />
             </label>
+          </div>
 
+          <div class="lab-window">
             <h3>Вікно, у добах</h3>
             <div class="days">
               <label>Закладка <input data-param="incubationDays" type="number" min="10" max="40" step="0.1" value="17" /></label>
@@ -165,23 +245,23 @@
               <label>Найраніше <input data-param="minHatchDay" type="number" min="5" max="40" step="0.1" value="16" /></label>
               <label>Найпізніше <input data-param="maxHatchDay" type="number" min="10" max="45" step="0.1" value="18.6" /></label>
             </div>
+          </div>
+        </div>
 
-            <div class="seed-row">
-              <label class="field grow">
-                <span>Жереб</span>
-                <input id="seed" type="number" min="0" step="1" />
-              </label>
-              <button type="button" id="new-seed">Новий жереб</button>
-            </div>
-            <label class="check">
-              <input type="checkbox" id="reveal" />
-              Показати розклад цього жереба
-            </label>
-            <p class="quiet" id="knob-note" hidden>Зміни підуть на наступний симульований лоток.</p>
-            <ol id="schedule" hidden></ol>
-          </details>
-        </aside>
-      </div>
+        <div class="seed-row">
+          <label class="field grow">
+            <span>Жереб</span>
+            <input id="seed" type="number" min="0" step="1" />
+          </label>
+          <button type="button" id="new-seed">Новий жереб</button>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="reveal" />
+          Показати розклад цього жереба
+        </label>
+        <p class="quiet" id="knob-note" hidden>Зміни підуть на наступний симульований лоток.</p>
+        <ol id="schedule" hidden></ol>
+      </details>
     </div>
 
     <div class="overlay" id="overlay" hidden>

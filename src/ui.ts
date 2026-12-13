@@ -40,6 +40,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   let logKey = ""
   let scheduleKey = ""
   let moverKey = ""
+  let howFolded = false
   let last = performance.now()
 
   must<HTMLButtonElement>("count-dec").addEventListener("click", () => {
@@ -184,6 +185,16 @@ export function mount(game: Game, advance: (dt: number) => void): void {
 
     must<HTMLElement>("claim-panel").hidden = snap.phase !== "claim"
     must<HTMLElement>("race-panel").hidden = snap.phase !== "running"
+    const how = must<HTMLDetailsElement>("how")
+    if (snap.phase === "running") {
+      if (!howFolded) {
+        how.open = false
+        howFolded = true
+      }
+    } else if (snap.phase === "claim" && howFolded) {
+      how.open = true
+      howFolded = false
+    }
     must<HTMLElement>("sim-controls").hidden = snap.mode !== "sim"
     must<HTMLElement>("live-controls").hidden = snap.mode !== "live"
     must<HTMLButtonElement>("nudge").disabled =
@@ -194,7 +205,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
     }
     must<HTMLParagraphElement>("hint").textContent =
       snap.mode === "sim"
-        ? "Пробіл — пауза. Тихі доби пролітають швидко, а щойно перше яйце ворухнеться, час сповільнюється."
+        ? "Пробіл — пауза. Тихі доби пролітають, а коли яйце ворухнеться — час сповільнюється. Дірка ще не перемога: деякі так і застрягають."
         : "Постав добу як на інкубаторі й познач лише те, що бачиш."
 
     if (document.activeElement !== liveDay) liveDay.value = String(Math.round(snap.day * 1000) / 1000)
