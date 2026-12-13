@@ -121,11 +121,64 @@ h2 { margin: 0 0 0.4rem; font-size: 1.45rem; }
 
 #phase-readout { margin: 0; color: var(--muted); }
 
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.tabs button { flex: 1 1 0; }
+
+.tabs button[aria-selected="true"] {
+  background: var(--amber);
+  color: #2a1a0e;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+#view-guide {
+  display: grid;
+  gap: 22px;
+}
+
+#view-guide .how { margin-bottom: 0; }
+
 .layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: 22px;
 }
+
+.claim-name .field { margin-top: 0; }
+.claim-name .quiet { margin: 0 0 14px; }
+
+body:not([data-phase="claim"]) .claim-name { display: none; }
+
+.race-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.playbar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  background: #1c1410;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.playbar > button { flex: 1 1 4.5rem; }
+
+body[data-phase="claim"] .race-stack { display: none; }
 
 .incubator {
   border-radius: 28px;
@@ -536,7 +589,7 @@ body[data-paused="true"] .incubator {
 .result-actions { margin: 0; justify-content: flex-start; }
 
 body[data-phase="running"] .stage { order: 1; }
-body[data-phase="running"] #journal { order: 2; }
+body[data-phase="running"] .race-stack { order: 2; }
 body[data-phase="running"] .side { order: 3; }
 
 body[data-phase="done"] .side { display: none; }

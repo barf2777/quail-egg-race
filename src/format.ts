@@ -56,13 +56,13 @@ export function stageWord(stage: Stage): string {
     case "hatched":
       return "вилізло"
     case "stalled":
-      return "застрягло"
+      return "стоп"
     case "infertile":
       return "пусте"
     case "dead-in-shell":
       return "мовчить"
     case "lockdown":
-      return "тиша"
+      return "на вивід"
     default:
       return "гріється"
   }

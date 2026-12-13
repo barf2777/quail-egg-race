@@ -419,7 +419,7 @@ export class Game {
       this.push(
         egg.pulled === "infertile"
           ? `Яйце ${number} вийняли. Пусте.`
-          : `Яйце ${number} вийняли. Не вилупилось.`,
+          : `Яйце ${number} вийняли. Мовчить.`,
       )
     }
     this.live.set(number, egg)
@@ -635,15 +635,15 @@ export class Game {
     const winner = this.currentWinner()
     let soft = false
     for (const note of notes) {
-      if (note.kind === "pip") this.push(`Яйце ${note.n} наклюнулося.`)
-      else if (note.kind === "zip") this.push(`Яйце ${note.n} пішло в обкльов.`)
-      else if (note.kind === "stall") this.push(`Яйце ${note.n} застрягло на накльові.`)
+      if (note.kind === "pip") this.push(`Яйце ${note.n} наклюнулося.`, note.t)
+      else if (note.kind === "zip") this.push(`Яйце ${note.n} пішло в обкльов.`, note.t)
+      else if (note.kind === "stall") this.push(`Яйце ${note.n} стало на стопі.`, note.t)
       else if (!this.crownLogged && winner?.number === note.n) {
         this.crownLogged = true
-        this.push(`Яйце ${note.n} вилізло. Це перше пташеня.`)
+        this.push(`Яйце ${note.n} вилізло. Це перше пташеня.`, note.t)
         this.peeps.push("win")
       } else {
-        this.push(`Яйце ${note.n} вилізло.`)
+        this.push(`Яйце ${note.n} вилізло.`, note.t)
         if (!soft) {
           soft = true
           this.peeps.push("soft")
@@ -683,8 +683,8 @@ export class Game {
     })
   }
 
-  private push(text: string): void {
-    this.events.push({ id: this.nextEventId, text })
+  private push(text: string, day = this.day): void {
+    this.events.push({ id: this.nextEventId, text: `${formatDay(day)} — ${text}` })
     this.nextEventId += 1
     if (this.events.length > 120) this.events.splice(0, this.events.length - 120)
   }

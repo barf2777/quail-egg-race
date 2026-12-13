@@ -27,7 +27,7 @@ A race has three phases: claims (`claim`), the running clock (`running`), and th
 
 ### Claims
 
-Type a name and click eggs. Click the same egg again to drop it. Unclaimed eggs still run, under the label “вільне”. “Роздати вільні” fills empty cups with guest names. “Скинути” clears every claim. The tray holds 4 to 24 eggs. Claims freeze once a race starts.
+The name sits above the tray. An empty field claims as “Ти”. Click eggs to take them. Click the same egg again to drop it. Unclaimed eggs still run, under the label “вільне”. “Роздати вільні” fills empty cups with guest names. “Скинути” clears every claim. The tray holds 4 to 24 eggs. Claims freeze once a race starts.
 
 ### Who wins
 
@@ -39,23 +39,23 @@ If nobody hatches, a simulation ends with the window closed. A real clutch ends 
 
 ### What you see on an egg
 
-The word under the egg is its stage right now. The journal is the same race written in time order, newest line at the bottom.
+The word under the egg is its stage right now. The same words are in the guide. The journal is the same race written in time order, newest line at the bottom, and each line starts with the day it happened.
 
 | Stage | On the egg | What it means |
 | --- | --- | --- |
 | Гріється | `incubating` | Sitting in the heat. Turning is still on. |
-| Тиша | `lockdown` | Turning has stopped. Leave the lid alone. |
+| На вивід | `lockdown` | Turning has stopped. Leave the lid alone. |
 | Ворушиться | `internal-pip` | Moving inside. The shell is still whole. |
 | Накльов | `external-pip` | The first hole. Not a win. Some eggs stop here. |
 | Обкльов | `zipping` | The crack is travelling around the shell. |
 | Вилізло | `hatched` | The chick is out. This is the only winning stage. |
-| Застрягло | `stalled` | It pipped, then never finished. |
+| Стоп | `stalled` | It pipped, then never finished. |
 | Пусте | `infertile` | Clear at candling. Out of the race. |
 | Мовчить | `dead-in-shell` | Looked alive, then stayed shut. |
 
 ### Simulation
 
-“Запустити симуляцію” rolls the current seed through `src/formula.ts` and plays that schedule. Space pauses. Speed is 1×, 3×, or 8×. “+1 год” is available once the clock has reached lockdown.
+“Запустити симуляцію” rolls the current seed through `src/formula.ts` and plays that schedule. Pause and speed (1×, 3×, 8×) sit on a bar under the tray. “+1 год” is available once the clock has reached lockdown. The rules and the formula are on the Довідка tab.
 
 The clock does not crawl through the quiet days:
 

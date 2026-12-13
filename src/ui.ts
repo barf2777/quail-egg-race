@@ -38,7 +38,6 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   let paintedRev = -1
   let logKey = ""
   let scheduleKey = ""
-  let howFolded = false
   let announced = false
   let last = performance.now()
 
@@ -65,6 +64,8 @@ export function mount(game: Game, advance: (dt: number) => void): void {
   must<HTMLButtonElement>("replay").addEventListener("click", () => game.start("sim"))
   must<HTMLButtonElement>("rematch").addEventListener("click", () => game.rematch())
   must<HTMLButtonElement>("back").addEventListener("click", () => game.backToTray())
+  must<HTMLButtonElement>("tab-play").addEventListener("click", () => showTab("play"))
+  must<HTMLButtonElement>("tab-guide").addEventListener("click", () => showTab("guide"))
   must<HTMLButtonElement>("new-seed").addEventListener("click", () => game.newSeed())
   must<HTMLButtonElement>("mute").addEventListener("click", () => {
     setMuted(!isMuted())
@@ -139,13 +140,6 @@ export function mount(game: Game, advance: (dt: number) => void): void {
 
   document.body.addEventListener("pointerdown", () => primeAudio())
 
-  window.addEventListener("keydown", (event) => {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
-    if (event.code !== "Space") return
-    event.preventDefault()
-    game.togglePause()
-  })
-
   paintMute()
   requestAnimationFrame(frame)
 
@@ -185,25 +179,16 @@ export function mount(game: Game, advance: (dt: number) => void): void {
 
     must<HTMLElement>("claim-panel").hidden = snap.phase !== "claim"
     must<HTMLElement>("race-panel").hidden = snap.phase !== "running"
-    const how = must<HTMLDetailsElement>("how")
-    if (snap.phase === "running") {
-      if (!howFolded) {
-        how.open = false
-        howFolded = true
-      }
-    } else if (snap.phase === "claim" && howFolded) {
-      how.open = true
-      howFolded = false
-    }
     if (snap.phase === "done") {
       if (!announced) {
         announced = true
+        showTab("play")
         overlay.scrollIntoView({ block: "start" })
       }
     } else {
       announced = false
     }
-    must<HTMLElement>("sim-controls").hidden = snap.mode !== "sim"
+    must<HTMLElement>("sim-controls").hidden = snap.mode !== "sim" || snap.phase !== "running"
     must<HTMLElement>("live-controls").hidden = snap.mode !== "live"
     must<HTMLButtonElement>("nudge").disabled =
       snap.beat !== "cruise" && snap.beat !== "action" && snap.beat !== "finish"
@@ -213,7 +198,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
     }
     must<HTMLParagraphElement>("hint").textContent =
       snap.mode === "sim"
-        ? "Пробіл — пауза. Тихі доби пролітають, а коли яйце ворухнеться — час сповільнюється. Дірка ще не перемога: деякі так і застрягають."
+        ? "Тихі доби пролітають, а коли яйце ворухнеться — час сповільнюється. Дірка ще не перемога: деякі так і застрягають."
         : "Постав добу як на інкубаторі й познач лише те, що бачиш."
 
     if (document.activeElement !== liveDay) liveDay.value = String(Math.round(snap.day * 1000) / 1000)
@@ -328,7 +313,7 @@ export function mount(game: Game, advance: (dt: number) => void): void {
       must<HTMLParagraphElement>("card-extra").textContent =
         snap.mode === "live"
           ? "Вилуплення ніхто не позначив."
-          : "Усі яйця були пусті, застрягли або так і не наклюнулися."
+          : "Усі яйця були пусті, на стопі або так і не наклюнулися."
       return
     }
     title.classList.remove("small")
@@ -452,6 +437,14 @@ function phaseLabel(snap: Snapshot): string {
     default:
       return "На лотку"
   }
+}
+
+function showTab(which: "play" | "guide"): void {
+  const play = which === "play"
+  must<HTMLElement>("view-play").hidden = !play
+  must<HTMLElement>("view-guide").hidden = play
+  must<HTMLButtonElement>("tab-play").setAttribute("aria-selected", play ? "true" : "false")
+  must<HTMLButtonElement>("tab-guide").setAttribute("aria-selected", play ? "false" : "true")
 }
 
 function stillZipping(n: number): string {

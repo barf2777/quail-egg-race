@@ -28,6 +28,113 @@
         </div>
       </header>
 
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-play" role="tab" aria-selected="true" aria-controls="view-play">Гра</button>
+        <button type="button" id="tab-guide" role="tab" aria-selected="false" aria-controls="view-guide">Довідка</button>
+      </div>
+
+      <div id="view-play" role="tabpanel">
+      <section class="panel result" id="overlay" hidden>
+        <div class="result-copy">
+          <p class="eyebrow" id="card-kicker">Перше пташеня</p>
+          <h2 id="card-title">Яйце 1</h2>
+          <p id="card-name"></p>
+          <p id="card-day"></p>
+          <p class="quiet" id="card-extra"></p>
+        </div>
+        <div class="row result-actions">
+          <button type="button" class="primary" id="replay">Та сама кладка</button>
+          <button type="button" id="rematch">Нова кладка</button>
+          <button type="button" id="back">До ставок</button>
+          <button type="button" id="copy">Скопіювати підсумок</button>
+        </div>
+      </section>
+
+      <div class="layout">
+        <section class="stage" aria-label="Інкубатор">
+          <div class="claim-name" id="claim-name">
+            <label class="field">
+              <span>Ім’я</span>
+              <input id="name" maxlength="18" placeholder="Ти" autocomplete="off" />
+            </label>
+            <p class="quiet">Порожнє поле — це «Ти».</p>
+          </div>
+          <div class="incubator">
+            <div class="bezel">
+              <span class="lamp"></span>
+              <span class="model">Лоток 01</span>
+              <span class="lamp"></span>
+            </div>
+            <div id="tray" class="tray"></div>
+          </div>
+        </section>
+
+        <div class="race-stack">
+          <div class="playbar" id="sim-controls" hidden>
+            <button type="button" id="pause">Пауза</button>
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="3">3×</button>
+            <button type="button" data-speed="8">8×</button>
+            <button type="button" id="nudge">+1 год</button>
+          </div>
+
+          <section class="panel" id="journal">
+            <h2>Журнал</h2>
+            <p class="quiet">Усе, що сталося, зверху вниз. На початку рядка — доба. Лоток показує, що з яйцем просто зараз.</p>
+            <ol id="log"></ol>
+          </section>
+        </div>
+
+        <aside class="side">
+          <section class="panel" id="claim-panel">
+            <h2>Ставки</h2>
+            <p class="quiet">Натисни на яйця на лотку. Ще раз — і ставка знімається. Вільні яйця теж у забігу.</p>
+            <div class="stepper">
+              <button type="button" id="count-dec" aria-label="Менше яєць">−</button>
+              <span id="egg-count">12 яєць</span>
+              <button type="button" id="count-inc" aria-label="Більше яєць">+</button>
+            </div>
+            <p class="quiet" id="claim-count">Поки ніхто не обрав.</p>
+            <div class="row">
+              <button type="button" id="fill">Роздати вільні</button>
+              <button type="button" id="clear">Скинути</button>
+            </div>
+            <button type="button" class="primary wide" id="start-sim">Запустити симуляцію</button>
+            <p class="quiet choice">Лоток сам прокрутить дні. Ти лише дивишся.</p>
+            <button type="button" class="wide" id="start-live">Вести справжню кладку</button>
+            <p class="quiet choice">Для справжніх яєць. Позначки ставиш ти.</p>
+          </section>
+
+          <section class="panel" id="race-panel" hidden>
+            <div class="race-head">
+              <h2>Забіг</h2>
+              <button type="button" id="leave">До ставок</button>
+            </div>
+            <p class="quiet" id="hint"></p>
+            <div id="live-controls" hidden>
+              <p class="quiet">Під яйцем три кнопки. «Накльов» — з’явилася дірка. «Вилуп» — пташеня вже назовні. «Вийняти» — яйце забрали, бо воно порожнє або завмерло. У журнал пишеться доба, яку виставлено, тож можна позначати не по черзі. Виграє найраніше вилуплення.</p>
+              <div class="row">
+                <button type="button" id="hour-back">−1 год</button>
+                <button type="button" id="hour-fwd">+1 год</button>
+                <button type="button" id="day-fwd">+1 доба</button>
+              </div>
+              <div class="row">
+                <button type="button" id="jump-candle">Просвіт</button>
+                <button type="button" id="jump-lock">На вивід</button>
+                <button type="button" id="jump-window">Вікно виводу</button>
+              </div>
+              <label class="field">
+                <span>Доба</span>
+                <input id="live-day" type="number" min="0" max="40" step="0.05" value="0" />
+              </label>
+              <button type="button" class="primary wide" id="call-race">Закрити забіг</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+      </div>
+
+      <div id="view-guide" role="tabpanel" hidden>
       <details class="panel lab how" id="how" open>
         <summary>Як грати</summary>
         <div class="how-body">
@@ -37,7 +144,7 @@
           </p>
           <p class="quiet">
             «Запустити симуляцію» сама крутить дні. Довго нічого не видно — так і має бути, тихі доби пролітають.
-            Щойно яйце ворухнеться, час сповільнюється. Пробіл ставить паузу.
+            Щойно яйце ворухнеться, час сповільнюється. Пауза — кнопка під лотком.
           </p>
           <p class="quiet">
             «Вести справжню кладку» нічого не вигадує. Ставиш добу, як на інкубаторі, і під яйцем позначаєш лише те, що бачиш.
@@ -52,7 +159,7 @@
               </div>
               <div>
                 <dt>Просвіт</dt>
-                <dd>Яйце світять ліхтариком. Порожнє знімають із забігу.</dd>
+                <dd>Яйце світять ліхтариком. Порожнє після цього читається «пусте» і зняте із забігу.</dd>
               </div>
               <div>
                 <dt>На вивід</dt>
@@ -92,106 +199,11 @@
         </div>
       </details>
 
-      <section class="panel result" id="overlay" hidden>
-        <div class="result-copy">
-          <p class="eyebrow" id="card-kicker">Перше пташеня</p>
-          <h2 id="card-title">Яйце 1</h2>
-          <p id="card-name"></p>
-          <p id="card-day"></p>
-          <p class="quiet" id="card-extra"></p>
-        </div>
-        <div class="row result-actions">
-          <button type="button" class="primary" id="replay">Та сама кладка</button>
-          <button type="button" id="rematch">Нова кладка</button>
-          <button type="button" id="back">До ставок</button>
-          <button type="button" id="copy">Скопіювати підсумок</button>
-        </div>
-      </section>
-
-      <div class="layout">
-        <section class="stage" aria-label="Інкубатор">
-          <div class="incubator">
-            <div class="bezel">
-              <span class="lamp"></span>
-              <span class="model">Лоток 01</span>
-              <span class="lamp"></span>
-            </div>
-            <div id="tray" class="tray"></div>
-          </div>
-        </section>
-
-        <aside class="side">
-          <section class="panel" id="claim-panel">
-            <h2>Ставки</h2>
-            <p class="quiet">Впиши ім’я й натисни на яйця. Ще раз — і ставка знімається. Вільні яйця теж у забігу.</p>
-            <label class="field">
-              <span>Ім’я</span>
-              <input id="name" maxlength="18" placeholder="Ти" autocomplete="off" />
-            </label>
-            <div class="stepper">
-              <button type="button" id="count-dec" aria-label="Менше яєць">−</button>
-              <span id="egg-count">12 яєць</span>
-              <button type="button" id="count-inc" aria-label="Більше яєць">+</button>
-            </div>
-            <p class="quiet" id="claim-count">Поки ніхто не обрав.</p>
-            <div class="row">
-              <button type="button" id="fill">Роздати вільні</button>
-              <button type="button" id="clear">Скинути</button>
-            </div>
-            <button type="button" class="primary wide" id="start-sim">Запустити симуляцію</button>
-            <p class="quiet choice">Лоток сам прокрутить дні. Ти лише дивишся.</p>
-            <button type="button" class="wide" id="start-live">Вести справжню кладку</button>
-            <p class="quiet choice">Для справжніх яєць. Позначки ставиш ти.</p>
-          </section>
-
-          <section class="panel" id="race-panel" hidden>
-            <div class="race-head">
-              <h2>Забіг</h2>
-              <button type="button" id="leave">До ставок</button>
-            </div>
-            <p class="quiet" id="hint"></p>
-            <div class="row" id="sim-controls">
-              <button type="button" id="pause">Пауза</button>
-              <button type="button" data-speed="1" aria-pressed="true">1×</button>
-              <button type="button" data-speed="3">3×</button>
-              <button type="button" data-speed="8">8×</button>
-              <button type="button" id="nudge">+1 год</button>
-            </div>
-            <div id="live-controls" hidden>
-              <p class="quiet">Під яйцем три кнопки. «Накльов» — з’явилася дірка. «Вилуп» — пташеня вже назовні. «Вийняти» — яйце забрали, бо воно порожнє або завмерло. У журнал пишеться доба, яку виставлено, тож можна позначати не по черзі. Виграє найраніше вилуплення.</p>
-              <div class="row">
-                <button type="button" id="hour-back">−1 год</button>
-                <button type="button" id="hour-fwd">+1 год</button>
-                <button type="button" id="day-fwd">+1 доба</button>
-              </div>
-              <div class="row">
-                <button type="button" id="jump-candle">Просвіт</button>
-                <button type="button" id="jump-lock">На вивід</button>
-                <button type="button" id="jump-window">Вікно виводу</button>
-              </div>
-              <label class="field">
-                <span>Доба</span>
-                <input id="live-day" type="number" min="0" max="40" step="0.05" value="0" />
-              </label>
-              <button type="button" class="primary wide" id="call-race">Закрити забіг</button>
-            </div>
-          </section>
-        </aside>
-
-        <section class="panel" id="journal">
-          <h2>Журнал</h2>
-          <p class="quiet">Усе, що сталося, зверху вниз. Лоток показує, що з яйцем просто зараз.</p>
-          <ol id="log"></ol>
-        </section>
-      </div>
-
-      <details class="panel lab band" id="lab">
+      <details class="panel lab" id="lab">
         <summary>Формула вилуплення</summary>
         <div class="lab-top">
           <p class="quiet">
-            Ці повзунки кидають жереб наступної симуляції. Сама крива лежить у
-            <code>src/formula.ts</code>. Справжній лоток жереб ігнорує: накльов позначаєш ти.
-            Стрім потім надсилатиме ті самі три позначки: накльов, вилуп, вийняти.
+            Ці повзунки змінюють лише наступну симуляцію. Справжня кладка їх ігнорує: накльов позначаєш ти.
           </p>
           <div>
             <div class="row" id="presets">
@@ -281,6 +293,7 @@
         <p class="quiet" id="knob-note" hidden>Зміни підуть на наступний симульований лоток.</p>
         <ol id="schedule" hidden></ol>
       </details>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>
